@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>The Shutter Mail Club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ── Reset ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+img{display:block;max-width:100%}
+a{text-decoration:none;color:inherit}
+button{border:none;cursor:pointer;font-family:inherit;background:none}
+
+/* ── Tokens ── */
+:root{
+  --navy:#0F1F3D;
+  --blue:#1A3660;
+  --blue-mid:#2B5299;
+  --blue-lt:#4A7CC7;
+  --sky:#C8DAEF;
+  --sky-lt:#E8F1FA;
+  --sky-xs:#F2F7FC;
+  --white:#FFFFFF;
+  --ink:#0D1B33;
+  --slate:#2E4058;
+  --mist:#5A7490;
+  --fog:#8AACC4;
+  --fd:'Cormorant Garamond',Georgia,serif;
+  --fb:'DM Sans',system-ui,sans-serif;
+  --fm:'DM Mono',monospace;
+}
+
+body{
+  background:var(--white);
+  color:var(--ink);
+  font-family:var(--fb);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+/* ── Reveal — se activa por JS, NO en section ── */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .75s cubic-bezier(.22,1,.36,1),transform .75s cubic-bezier(.22,1,.36,1)}
+.reveal.in{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.4s}
+
+.tag{font-family:var(--fm);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mist)}
+
+/* ── BAR (scroll > 500px) ── */
+#bar{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2rem;height:52px;
+  background:rgba(255,255,255,.97);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--sky);
+  transform:translateY(-100%);opacity:0;
+  transition:transform .35s cubic-bezier(.22,1,.36,1),opacity .35s;
+}
+#bar.show{transform:none;opacity:1}
+.bar-brand{font-family:var(--fd);font-style:italic;color:var(--navy);font-size:1rem}
+@media(max-width:600px){.bar-brand{display:none}#bar{justify-content:center}}
+
+/* ── NAV — z-index 150, siempre encima del hero ── */
+#main-nav{
+  position:fixed;top:0;left:0;right:0;z-index:150;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 3rem;height:60px;
+  background:transparent;
+  /* pointer-events solo en los children */
+  pointer-events:none;
+}
+#main-nav > *{pointer-events:auto}
+.nav-brand{
+  font-family:var(--fd);font-style:italic;
+  color:var(--white);font-size:1.1rem;
+  text-shadow:0 1px 10px rgba(0,0,0,.8);
+  letter-spacing:.01em;
+}
+.nav-link{
+  font-family:var(--fm);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;
+  color:rgba(255,255,255,.9);
+  text-shadow:0 1px 6px rgba(0,0,0,.7);
+  transition:color .2s;
+}
+.nav-link:hover{color:var(--white)}
+@media(max-width:600px){#main-nav{padding:0 1.25rem}}
+
+/* ── BOTONES ── */
+.btn{
+  display:inline-flex;align-items:center;gap:.6rem;
+  background:var(--navy);color:var(--white);
+  padding:1rem 2.25rem;
+  font-family:var(--fb);font-size:.78rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+  transition:background .2s,transform .25s,box-shadow .25s;
+  cursor:pointer;border:none;
+}
+.btn:hover{background:var(--blue-mid);transform:translateY(-2px);box-shadow:0 14px 36px rgba(15,31,61,.22)}
+.btn-sm{padding:.55rem 1.4rem;font-size:.7rem}
+.btn-outline{
+  display:inline-flex;align-items:center;gap:.6rem;
+  border:1.5px solid rgba(15,31,61,.25);color:var(--slate);
+  padding:1rem 2.25rem;background:transparent;
+  font-family:var(--fb);font-size:.78rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+  transition:border-color .25s,color .25s,background .25s,transform .25s;
+}
+.btn-outline:hover{border-color:var(--blue-mid);color:var(--navy);background:var(--sky-lt);transform:translateY(-2px)}
+
+/* ── HERO — div, no section, para evitar padding global de section ── */
+#hero{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  min-height:92svh;
+  background:var(--navy);
+  overflow:hidden;
+  isolation:isolate;
+}
+@media(max-width:860px){
+  #hero{grid-template-columns:1fr}
+}
+
+.hero-left{
+  position:relative;
+  z-index:1;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:5rem 4rem 3rem;
+  background:var(--navy);
+}
+@media(max-width:860px){.hero-left{padding:5rem 2rem 2.5rem;order:1}}
+@media(max-width:480px){.hero-left{padding:4.5rem 1.5rem 2rem}}
+
+.hero-right{
+  position:relative;
+  overflow:hidden;
+  min-height:400px;
+  /* Sin z-index propio — evita stacking context que tapa stats */
+}
+@media(max-width:860px){.hero-right{order:2;min-height:260px}}
+
+.hero-right img,.hero-right video{
+  position:absolute;inset:0;
+  width:100%;height:100%;
+  object-fit:cover;
+  opacity:.55;
+}
+/* Overlay con z-index < stats */
+.hero-right-overlay{
+  position:absolute;inset:0;
+  z-index:1;
+  background:
+    linear-gradient(to right,var(--navy) 0%,transparent 38%),
+    linear-gradient(to bottom,rgba(15,31,61,.15) 0%,rgba(15,31,61,.5) 100%);
+  pointer-events:none;
+}
+
+/* Stats banner */
+.stats-banner{display:flex;align-items:stretch;justify-content:center;background:var(--white);border-bottom:1px solid var(--sky)}
+.sb-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35rem;padding:1.25rem 2.5rem;flex:1;text-align:center}
+.sb-sep{width:1px;background:var(--sky);flex-shrink:0;align-self:stretch;margin:1rem 0}
+.sb-n{font-family:var(--fd);font-weight:700;font-size:1.75rem;color:var(--navy);line-height:1}
+.sb-l{font-family:var(--fm);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mist)}
+@media(max-width:700px){
+  .stats-banner{flex-wrap:wrap}
+  .sb-item{flex:0 0 50%;border-bottom:1px solid var(--sky)}
+  .sb-item:nth-last-child(-n+2){border-bottom:none}
+  .sb-sep{display:none}
+}
+@media(max-width:400px){.sb-item{flex:0 0 100%}.sb-item:last-child{border-bottom:none}}
+
+/* Hero animations */
+.hero-eyebrow{
+  display:flex;align-items:center;gap:.9rem;margin-bottom:1.75rem;
+  opacity:0;transform:translateX(-10px);
+  animation:aR .8s cubic-bezier(.22,1,.36,1) .3s forwards;
+}
+.hero-dash{width:28px;height:1px;background:var(--blue-lt);flex-shrink:0}
+.hero-eyebrow .tag{color:rgba(200,218,239,.8)}
+@keyframes aR{to{opacity:1;transform:none}}
+@keyframes aU{to{opacity:1;transform:none}}
+
+h1.hero-title{
+  font-family:var(--fd);font-weight:700;
+  font-size:clamp(3rem,5.5vw,5.5rem);line-height:1.06;letter-spacing:-.02em;
+  color:var(--white);margin-bottom:1.5rem;
+  opacity:0;transform:translateY(36px);
+  animation:aU 1.1s cubic-bezier(.22,1,.36,1) .5s forwards;
+}
+h1.hero-title em{font-style:italic;font-weight:300;color:var(--sky)}
+
+.hero-sub{
+  color:rgba(200,218,239,.85);font-weight:400;line-height:1.75;font-size:1rem;
+  margin-bottom:2.25rem;max-width:400px;
+  opacity:0;transform:translateY(16px);
+  animation:aU .9s cubic-bezier(.22,1,.36,1) .85s forwards;
+}
+.hero-ctas{
+  display:flex;flex-wrap:wrap;gap:1rem;align-items:center;
+  opacity:0;transform:translateY(12px);
+  animation:aU .8s cubic-bezier(.22,1,.36,1) 1.05s forwards;
+}
+.hero-ghost{
+  font-family:var(--fm);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(200,218,239,.65);border-bottom:1px solid rgba(200,218,239,.35);padding-bottom:2px;
+  transition:color .2s,border-color .2s;
+}
+.hero-ghost:hover{color:var(--sky);border-color:var(--sky)}
+
+/* ── MARQUEE ── */
+.mstrip{
+  padding:.8rem 0;background:var(--navy);
+  overflow:hidden;white-space:nowrap;
+}
+.mtrack{display:inline-flex;gap:3rem;animation:mq 65s linear infinite}
+.mw{font-family:var(--fd);font-style:italic;color:rgba(200,218,239,.28);font-size:.85rem}
+.md{color:rgba(200,218,239,.1);font-size:.7rem}
+@keyframes mq{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ── VIDEO BLOCK ── */
+#vblock{background:var(--navy)}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;min-height:480px}
+@media(max-width:860px){.vgrid{grid-template-columns:1fr}}
+.vleft{
+  position:relative;background:var(--blue);min-height:380px;
+  overflow:hidden;display:flex;align-items:center;justify-content:center;
+}
+.vleft video,.vleft img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:0}
+.vph{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:1rem}
+.vring{
+  width:68px;height:68px;border:2px solid rgba(200,218,239,.4);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  transition:border-color .2s,background .2s;cursor:pointer;
+}
+.vring:hover{border-color:var(--sky);background:rgba(200,218,239,.1)}
+.vring svg{width:24px;height:24px;fill:var(--sky);margin-left:4px}
+.vph p{font-family:var(--fm);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(200,218,239,.4)}
+.vright{padding:clamp(2.5rem,5vw,4.5rem);display:flex;flex-direction:column;justify-content:center}
+.veyebrow{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem}
+.vedash{width:28px;height:1px;background:var(--blue-lt)}
+.vtitle{font-family:var(--fd);font-weight:700;font-size:clamp(1.8rem,3.5vw,2.7rem);color:var(--white);line-height:1.12;margin-bottom:1.75rem;letter-spacing:-.01em}
+.vtitle em{font-style:italic;font-weight:300;color:var(--sky)}
+.vsteps{list-style:none;display:flex;flex-direction:column;gap:1.2rem;margin-bottom:2.25rem}
+.vstep{display:flex;gap:1rem;align-items:flex-start}
+.vsn{font-family:var(--fm);font-size:.6rem;letter-spacing:.12em;color:var(--blue-lt);flex-shrink:0;padding-top:.2rem}
+.vst{color:rgba(200,218,239,.85);font-size:.95rem;font-weight:400;line-height:1.7}
+
+/* ── SECTIONS — padding solo en section, no en #hero que es div ── */
+section{padding:clamp(48px,7vw,88px) 0}
+/* #vblock es section pero necesita padding:0 */
+#vblock{padding:0}
+
+.container{max-width:1180px;margin:0 auto;padding:0 clamp(1.5rem,5vw,5rem)}
+.eyebrow{display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem}
+.edash{width:28px;height:1px;background:var(--blue-lt)}
+h2.stitle{font-family:var(--fd);font-weight:700;font-size:clamp(2rem,4vw,3.2rem);line-height:1.08;color:var(--ink);margin-bottom:1.4rem;letter-spacing:-.01em}
+.sbody{color:var(--slate);font-weight:400;line-height:1.85;font-size:1rem;margin-bottom:1.1rem}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2.5rem,5vw,6rem);align-items:center}
+@media(max-width:860px){.g2{grid-template-columns:1fr}}
+
+/* ── DESIRE ── */
+#desire{background:var(--sky-xs)}
+.ifrm{position:relative;overflow:hidden}
+.ifrm img{width:100%;height:100%;object-fit:cover;display:block}
+.iov{position:absolute;inset:0;background:linear-gradient(to top,rgba(15,31,61,.4) 0%,transparent 55%);pointer-events:none}
+.cors span{position:absolute;width:18px;height:18px;border-style:solid;border-width:0;border-color:rgba(74,124,199,.4)}
+.cors span:nth-child(1){top:10px;left:10px;border-top-width:1px;border-left-width:1px}
+.cors span:nth-child(2){top:10px;right:10px;border-top-width:1px;border-right-width:1px}
+.cors span:nth-child(3){bottom:10px;left:10px;border-bottom-width:1px;border-left-width:1px}
+.cors span:nth-child(4){bottom:10px;right:10px;border-bottom-width:1px;border-right-width:1px}
+.icap{position:absolute;bottom:1.25rem;left:1.25rem;right:1.25rem;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border:1px solid var(--sky);padding:.8rem 1rem}
+.icap p{font-family:var(--fd);font-size:1rem;color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--sky);padding-top:1.75rem;margin:2rem 0}
+.stat{padding:0 1.25rem;border-right:1px solid var(--sky)}
+.stat:first-child{padding-left:0}
+.stat:last-child{border:none;padding-right:0}
+.statn{font-family:var(--fd);font-weight:700;font-size:clamp(1.9rem,4vw,2.7rem);color:var(--navy);line-height:1;margin-bottom:.35rem}
+@media(max-width:480px){
+  .stats{grid-template-columns:1fr 1fr}
+  .stat:nth-child(3){grid-column:span 2;border:none;padding:0;border-top:1px solid var(--sky);padding-top:.75rem;margin-top:.25rem}
+}
+
+/* ── CONTENIDO ── */
+#contenido{background:var(--white)}
+.ch{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:2.25rem;gap:1.5rem;flex-wrap:wrap}
+.chnote{font-family:var(--fb);color:var(--mist);font-size:.88rem;font-weight:300;max-width:200px;line-height:1.8;text-align:right}
+.chnote em{font-family:var(--fd);font-style:italic;color:var(--blue-mid)}
+
+/* Grid de items — creado completamente por JS */
+.row-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+@media(max-width:860px){.row-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.row-grid{grid-template-columns:1fr 1fr}}
+
+.icard{position:relative;cursor:pointer;background:var(--sky-xs);border:1.5px solid var(--sky);transition:border-color .2s,box-shadow .2s;border-radius:4px;overflow:hidden}
+.icard:hover{border-color:rgba(74,124,199,.5);box-shadow:0 4px 20px rgba(43,82,153,.08)}
+.icard.active{border-color:var(--blue-lt);background:var(--sky-lt)}
+.icinner{padding:1.4rem;display:flex;flex-direction:column}
+.ictop{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.1rem}
+.icn{font-family:var(--fm);font-size:.56rem;letter-spacing:.2em;color:var(--fog)}
+.icard.active .icn{color:var(--blue-mid)}
+.icico{width:30px;height:30px;margin-bottom:.9rem;color:var(--fog);transition:color .2s}
+.icard.active .icico{color:var(--blue-mid)}
+.icico svg{width:100%;height:100%;fill:currentColor}
+.ictog{width:20px;height:20px;display:flex;align-items:center;justify-content:center;color:var(--fog);transition:transform .25s,color .2s}
+.icard.active .ictog{transform:rotate(45deg);color:var(--blue-mid)}
+.ictog svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.ictitle{font-family:var(--fd);font-weight:700;font-size:.93rem;color:var(--slate);line-height:1.3;transition:color .2s}
+.icard.active .ictitle{color:var(--navy)}
+
+/* Panel de detalle — full width, debajo de cada fila */
+.row-panel{
+  display:none;background:var(--navy);
+  border-radius:4px;padding:1.75rem;margin:.5rem 0;
+  border:1.5px solid var(--blue-mid);position:relative;
+}
+.row-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--blue-lt),transparent);border-radius:4px 4px 0 0}
+.row-panel.show{display:block}
+.dp-top{display:flex;align-items:center;gap:1rem;margin-bottom:.9rem}
+.dp-ico{width:28px;height:28px;color:var(--sky);flex-shrink:0}
+.dp-ico svg{width:100%;height:100%;fill:currentColor}
+.dp-title{font-family:var(--fd);font-weight:700;font-size:1.15rem;color:var(--white)}
+.dp-desc{color:rgba(200,218,239,.88);font-size:.93rem;font-weight:400;line-height:1.75;margin-bottom:1rem}
+.dp-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(200,218,239,.12);padding-top:.8rem}
+.dp-detail{font-family:var(--fm);font-size:.66rem;color:var(--sky)}
+.dp-pill{font-family:var(--fm);font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;background:rgba(200,218,239,.12);color:var(--sky);padding:.28rem .6rem;border-radius:2px}
+.dp-close{position:absolute;top:.9rem;right:.9rem;width:26px;height:26px;display:flex;align-items:center;justify-content:center;color:rgba(200,218,239,.4);cursor:pointer;transition:color .2s}
+.dp-close:hover{color:var(--sky)}
+.dp-close svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+
+/* Tier card */
+.tcard{border:1.5px solid var(--sky);padding:clamp(1.75rem,4vw,2.75rem);background:linear-gradient(135deg,var(--sky-lt),var(--white));position:relative;overflow:hidden;margin-top:1.5rem;margin-bottom:2.5rem;border-radius:4px}
+.tcard-top{position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--blue-lt),transparent)}
+.tcard-bg{position:absolute;right:1rem;top:50%;transform:translateY(-50%);font-family:var(--fd);font-style:italic;color:rgba(43,82,153,.05);font-size:clamp(5rem,13vw,11rem);line-height:1;user-select:none;pointer-events:none}
+.tcard-inner{position:relative;display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap}
+.tbadge{width:54px;height:54px;border:2px solid rgba(74,124,199,.35);display:flex;align-items:center;justify-content:center;background:rgba(43,82,153,.08);flex-shrink:0;border-radius:2px}
+.tbadge svg{width:24px;height:24px;fill:var(--blue-mid)}
+.ttext{flex:1;min-width:180px}
+.tlblw{display:flex;align-items:center;gap:.7rem;margin-bottom:.5rem}
+.tlbl{font-family:var(--fm);font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--blue-mid)}
+.tdiv{height:1px;width:36px;background:var(--sky)}
+.th2{font-family:var(--fd);font-weight:700;color:var(--navy);font-size:clamp(1.1rem,2.5vw,1.8rem);line-height:1.2;margin-bottom:.45rem}
+.tp{color:var(--slate);font-size:.92rem;font-weight:400;line-height:1.75}
+.tp em{font-family:var(--fd);font-style:italic;color:var(--blue-mid)}
+.tcnt{flex-shrink:0;text-align:right}
+.tcntl{font-family:var(--fm);font-size:.56rem;text-transform:uppercase;letter-spacing:.1em;color:var(--fog);margin-bottom:4px}
+.tcntn{font-family:var(--fd);font-weight:700;color:var(--blue-lt);font-size:1.3rem;line-height:1}
+@media(max-width:600px){.tcnt{display:none}}
+.cc{display:flex;justify-content:center}
+
+/* ── SPREAD ── */
+#spread{background:var(--sky-xs)}
+#spread .g2{align-items:start;margin-bottom:2.5rem}
+.mtrk{border-top:1px solid var(--sky);padding-top:1.75rem}
+.mgrid{display:grid;grid-template-columns:repeat(12,1fr);gap:.4rem;margin:1.1rem 0 .7rem}
+@media(max-width:860px){.mgrid{grid-template-columns:repeat(6,1fr)}}
+@media(max-width:480px){.mgrid{grid-template-columns:repeat(4,1fr)}}
+.month{border:1.5px solid var(--sky);text-align:center;padding:.7rem .15rem;position:relative;background:var(--white);transition:border-color .2s,background .2s,transform .15s;border-radius:3px;cursor:default}
+.month.sent{border-color:var(--blue-lt);background:var(--sky-lt);cursor:pointer}
+.month.sent:hover{border-color:var(--blue-mid);background:var(--sky);transform:translateY(-2px)}
+.month.am{border-color:var(--navy);background:var(--navy)}
+.mlab{font-family:var(--fm);font-size:.54rem;letter-spacing:.1em;color:var(--fog);margin-bottom:2px}
+.month.sent .mlab{color:var(--blue-mid)}
+.month.am .mlab{color:var(--sky)}
+.mthm{font-family:var(--fd);font-style:italic;font-size:.57rem;color:var(--mist);line-height:1.2}
+.month.am .mthm{color:var(--white)}
+.mdot{position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:var(--blue-lt)}
+.month.am .mdot{background:var(--sky)}
+.mph{width:12px;height:1px;background:var(--sky);margin:5px auto 0}
+.mfoot{font-family:var(--fm);font-size:.58rem;color:var(--mist);letter-spacing:.04em}
+
+/* ── MODAL ── */
+#modal{
+  position:fixed;inset:0;z-index:300;
+  display:flex;align-items:center;justify-content:center;padding:1rem;
+  background:rgba(15,31,61,.82);backdrop-filter:blur(8px);
+  opacity:0;pointer-events:none;transition:opacity .3s;
+}
+#modal.show{opacity:1;pointer-events:all}
+.mbox{
+  background:var(--white);max-width:520px;width:100%;border-radius:6px;
+  overflow:hidden;transform:translateY(18px) scale(.97);
+  transition:transform .32s cubic-bezier(.22,1,.36,1);
+  box-shadow:0 24px 60px rgba(15,31,61,.35);
+}
+#modal.show .mbox{transform:none}
+.mimg{width:100%;height:210px;object-fit:cover;display:block}
+.mimgph{width:100%;height:210px;background:var(--navy);display:flex;align-items:center;justify-content:center}
+.mimgph svg{width:44px;height:44px;fill:rgba(200,218,239,.25)}
+.mbody{padding:1.75rem}
+.mtag{font-family:var(--fm);font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;background:var(--blue-lt);color:var(--white);display:inline-block;padding:.28rem .65rem;margin-bottom:.85rem;border-radius:2px}
+.mtitle{font-family:var(--fd);font-weight:700;font-size:1.55rem;color:var(--ink);margin-bottom:.8rem;line-height:1.2}
+.mdesc{color:var(--slate);font-size:.93rem;font-weight:400;line-height:1.8;margin-bottom:1.5rem}
+.mactions{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.mcls{font-family:var(--fm);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--fog);cursor:pointer;transition:color .2s;background:none;border:none;padding:0}
+.mcls:hover{color:var(--slate)}
+
+/* ── TESTIMONIALS ── */
+#testimonials{background:var(--navy);position:relative;overflow:hidden}
+.tbg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden}
+.tbg span{font-family:var(--fd);font-style:italic;color:rgba(200,218,239,.022);font-size:clamp(12rem,26vw,22rem);line-height:1}
+.stars{display:flex;gap:3px;margin-bottom:1.1rem}
+.stars span{color:var(--blue-lt);font-size:.82rem}
+
+.tc-wrap{position:relative;z-index:1;max-width:820px}
+.tslide{display:none}
+.tslide.on{display:block}
+blockquote.qt{font-family:var(--fd);font-style:italic;font-weight:300;color:var(--white);font-size:clamp(1.4rem,2.6vw,2.1rem);line-height:1.45;margin-bottom:1.6rem}
+.ta{display:flex;align-items:center;gap:1rem;margin-bottom:2rem}
+.tav{width:40px;height:40px;border:1px solid rgba(200,218,239,.2);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:700;color:var(--sky);font-size:.95rem;flex-shrink:0;border-radius:2px}
+.tn{font-family:var(--fd);font-weight:700;font-size:.88rem;color:var(--white);margin-bottom:2px}
+.tr{font-family:var(--fm);font-size:.57rem;letter-spacing:.1em;color:rgba(176,194,212,.5)}
+
+/* Nav: ← dots → en horizontal */
+.tc-nav{display:flex;align-items:center;gap:1rem}
+.tnarr{width:36px;height:36px;border:1px solid rgba(200,218,239,.2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .2s,background .2s;border-radius:2px;background:none;flex-shrink:0}
+.tnarr:hover{border-color:var(--sky);background:rgba(200,218,239,.08)}
+.tnarr svg{width:13px;height:13px;fill:none;stroke:var(--sky);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tdots{display:flex;align-items:center;gap:.45rem}
+.tdot{height:2px;background:rgba(200,218,239,.2);cursor:pointer;transition:background .2s,width .25s;border-radius:1px;width:20px;border:none;padding:0}
+.tdot.on{background:var(--sky);width:32px}
+
+/* ── FAQ ── */
+#faq{background:var(--white)}
+.gfaq{display:grid;grid-template-columns:1fr 1.4fr;gap:clamp(2.5rem,5vw,6rem);align-items:start}
+@media(max-width:860px){.gfaq{grid-template-columns:1fr}}
+.faqp{color:var(--slate);font-size:.95rem;font-weight:400;line-height:1.85;margin-bottom:2rem}
+.faqlist{border-top:1px solid var(--sky)}
+.faqitem{border-bottom:1px solid var(--sky)}
+.faqbtn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:1.1rem 0;text-align:left;gap:1.5rem;background:none;cursor:pointer}
+.faqq{font-family:var(--fd);font-size:1.02rem;color:var(--mist);transition:color .2s;font-weight:400}
+.faqitem.open .faqq{color:var(--ink)}
+.faqic{font-family:var(--fm);font-size:1.1rem;color:var(--fog);flex-shrink:0;transition:transform .2s,color .2s;line-height:1}
+.faqitem.open .faqic{transform:rotate(45deg);color:var(--blue-mid)}
+.faqans{max-height:0;overflow:hidden;opacity:0;transition:max-height .3s cubic-bezier(.22,1,.36,1),opacity .25s}
+.faqitem.open .faqans{max-height:280px;opacity:1}
+.faqat{color:var(--slate);font-size:.92rem;font-weight:400;line-height:1.85;padding-bottom:1.1rem}
+
+/* ── PRECIO ── */
+#precio{background:var(--sky-xs)}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2.5rem,5vw,6rem);align-items:start}
+@media(max-width:860px){.pgrid{grid-template-columns:1fr}}
+.pcard{border:1.5px solid var(--sky);padding:clamp(2rem,5vw,3rem);position:relative;background:var(--white);border-radius:4px}
+.pctop{position:absolute;top:-1px;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--blue-lt),transparent);border-radius:4px 4px 0 0}
+.purg{display:flex;align-items:flex-start;gap:.65rem;margin-bottom:1.5rem;padding:.65rem .85rem;border:1px solid rgba(43,82,153,.25);background:rgba(43,82,153,.06);border-radius:2px}
+.pudot{width:7px;height:7px;border-radius:50%;background:var(--blue-lt);animation:pd 1.8s ease-in-out infinite;flex-shrink:0;margin-top:.28rem}
+@keyframes pd{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
+.putx{font-family:var(--fm);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--blue-mid);line-height:1.5}
+.prow{display:flex;align-items:flex-end;gap:.6rem;margin-bottom:.25rem}
+.pnum{font-family:var(--fm);color:var(--navy);font-size:clamp(4rem,10vw,6rem);line-height:1}
+.pper{font-family:var(--fm);color:var(--mist);font-size:.78rem;padding-bottom:.5rem}
+.pnote{font-family:var(--fm);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--fog);margin-top:.5rem;margin-bottom:.6rem}
+.pship{display:flex;gap:1.25rem;margin-bottom:2.25rem;flex-wrap:wrap}
+.psi{font-family:var(--fm);font-size:.72rem;color:var(--mist)}
+.bsub{
+  width:100%;display:block;
+  background:var(--navy);color:var(--white);
+  padding:1.25rem 2rem;
+  font-family:var(--fb);font-size:.8rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;text-align:center;
+  cursor:pointer;transition:background .2s,transform .25s,box-shadow .25s;
+  margin-bottom:1.1rem;border:none;border-radius:2px;
+}
+.bsub:hover{background:var(--blue-mid);transform:translateY(-2px);box-shadow:0 14px 36px rgba(15,31,61,.18)}
+.pdis{font-family:var(--fm);font-size:.64rem;color:var(--fog);text-align:center;letter-spacing:.05em;margin-bottom:2.25rem}
+.pmeta{border-top:1px solid var(--sky);padding-top:1.75rem;display:grid;grid-template-columns:1fr 1fr;gap:1.25rem 2rem}
+.pmk{display:block;margin-bottom:.35rem}
+.pmv{color:var(--slate);font-size:.88rem;font-weight:400}
+.inclist{list-style:none;display:flex;flex-direction:column;gap:1rem;margin-top:2rem}
+.incitem{display:flex;align-items:center;gap:.9rem}
+.incd{width:14px;height:1px;background:var(--blue-lt);flex-shrink:0}
+.inct{color:var(--slate);font-size:.95rem;font-weight:400}
+
+/* ── INSTAGRAM ── */
+#instagram{background:var(--navy);padding:clamp(48px,7vw,88px) 0}
+.ighead{text-align:center;margin-bottom:2.5rem}
+.ighandle{display:inline-flex;align-items:center;gap:.6rem;font-family:var(--fm);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--blue-lt);margin-top:.75rem;border-bottom:1px solid rgba(74,124,199,.3);padding-bottom:2px;transition:color .2s,border-color .2s}
+.ighandle:hover{color:var(--sky);border-color:var(--sky)}
+.ighandle svg{width:14px;height:14px;fill:currentColor}
+.iggrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-bottom:1.75rem}
+@media(max-width:860px){.iggrid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.iggrid{grid-template-columns:repeat(2,1fr)}}
+.igitem{position:relative;overflow:hidden;aspect-ratio:1;background:var(--blue);cursor:pointer;border-radius:3px}
+.igph{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem}
+.igph svg{width:26px;height:26px;fill:rgba(200,218,239,.2)}
+.igph span{font-family:var(--fm);font-size:.54rem;letter-spacing:.1em;color:rgba(200,218,239,.28)}
+.igov{position:absolute;inset:0;background:rgba(15,31,61,0);display:flex;align-items:center;justify-content:center;transition:background .3s}
+.igov span{font-family:var(--fm);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(232,241,250,0);transition:color .3s}
+.igitem:hover .igov{background:rgba(15,31,61,.55)}
+.igitem:hover .igov span{color:rgba(232,241,250,.9)}
+.igcta{display:flex;justify-content:center;margin-top:1.75rem}
+.igfollow{display:inline-flex;align-items:center;gap:.7rem;border:1.5px solid rgba(200,218,239,.3);color:rgba(200,218,239,.8);padding:.9rem 2rem;font-family:var(--fb);font-size:.78rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;transition:background .2s,color .2s,border-color .2s,transform .2s;border-radius:2px}
+.igfollow:hover{background:rgba(200,218,239,.1);color:var(--white);border-color:var(--sky);transform:translateY(-2px)}
+.igfollow svg{width:16px;height:16px;fill:currentColor}
+
+/* ── FOOTER ── */
+footer{border-top:1px solid var(--sky);padding:2.5rem 0;background:var(--white)}
+.finner{display:flex;justify-content:space-between;align-items:flex-start;gap:2rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.fbrand{font-family:var(--fd);font-style:italic;color:var(--navy);font-size:1.1rem;margin-bottom:4px}
+.fsub{font-family:var(--fm);font-size:.55rem;color:var(--fog);letter-spacing:.08em}
+.fnav{display:flex;gap:1.75rem;align-items:center;flex-wrap:wrap}
+.flink{font-family:var(--fm);font-size:.62rem;color:var(--fog);text-transform:uppercase;letter-spacing:.06em;transition:color .2s;padding:4px 0}
+.flink:hover{color:var(--navy)}
+.fcopy{border-top:1px solid var(--sky);padding-top:1.25rem}
+.fcopy p{font-family:var(--fm);font-size:.57rem;color:var(--fog);letter-spacing:.05em}
+
+@media(max-width:480px){
+  .gfaq{gap:2rem}
+  .pmeta{gap:.75rem 1rem}
+}
+</style>
+</head>
+<body>
+
+<!-- STICKY BAR -->
+<div id="bar">
+  <span class="bar-brand">The Shutter Mail Club</span>
+  <a href="#precio" class="btn btn-sm">Suscribirme →</a>
+</div>
+
+<!-- NAV: id específico, no tag nav para evitar conflictos con footer nav -->
+<div id="main-nav">
+  <span class="nav-brand">The Shutter Mail Club</span>
+  <a href="#precio" class="nav-link">Suscribirse</a>
+</div>
+
+<!-- HERO: div, no section — evita recibir padding global de section{} -->
+<div id="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">
+      <div class="hero-dash"></div>
+      <span class="tag">Objeto físico · Historia real · Edición limitada</span>
+    </div>
+    <h1 class="hero-title">Cada mes, <em>una historia</em><br>llega a tu puerta.</h1>
+    <p class="hero-sub">Carta escrita. Postal fotográfica. Pegatinas. Sorpresa. Cada sobre, único. Cada mes, diferente.</p>
+    <div class="hero-ctas">
+      <a href="#precio" class="btn">Quiero recibir la historia de este mes →</a>
+      <a href="#contenido" class="hero-ghost">Ver qué incluye</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <img src="https://media.base44.com/images/public/69ca6b04a0862602ea72ca67/60a371c85_generated_image.png" alt="Sobre sellado con lacre"/>
+    <div class="hero-right-overlay"></div>
+  </div>
+</div>
+
+<!-- MARQUEE -->
+<div class="mstrip"><div class="mtrack" id="mtrack"></div></div>
+
+<!-- STATS BANNER -->
+<div class="stats-banner">
+  <div class="sb-item">
+    <span class="sb-n">9€</span>
+    <span class="sb-l">al mes</span>
+  </div>
+  <div class="sb-sep"></div>
+  <div class="sb-item">
+    <span class="sb-n">8+</span>
+    <span class="sb-l">objetos únicos por sobre</span>
+  </div>
+  <div class="sb-sep"></div>
+  <div class="sb-item">
+    <span class="sb-n">12</span>
+    <span class="sb-l">ediciones al año</span>
+  </div>
+  <div class="sb-sep"></div>
+  <div class="sb-item">
+    <span class="sb-n">0</span>
+    <span class="sb-l">meses de permanencia</span>
+  </div>
+</div>
+<section id="vblock">
+  <div class="vgrid">
+    <div class="vleft">
+      <!-- Sustituye vph por <video autoplay muted loop playsinline> cuando tengas el vídeo -->
+      <div class="vph">
+        <div class="vring"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+        <p>Tu vídeo aquí</p>
+      </div>
+    </div>
+    <div class="vright">
+      <div class="veyebrow"><div class="vedash"></div><span class="tag" style="color:rgba(200,218,239,.55)">El proceso</span></div>
+      <h2 class="vtitle">Hecho con<br><em>intención,</em><br>enviado con cuidado.</h2>
+      <ul class="vsteps">
+        <li class="vstep"><span class="vsn">01 —</span><span class="vst">Elijo la temática y escribo la carta pensando en quién la va a leer.</span></li>
+        <li class="vstep"><span class="vsn">02 —</span><span class="vst">Selecciono cada objeto: la postal, el sticker, la sorpresa. Todo encaja.</span></li>
+        <li class="vstep"><span class="vsn">03 —</span><span class="vst">Sello el sobre y lo envío. Cada uno con su propio peso.</span></li>
+        <li class="vstep"><span class="vsn">04 —</span><span class="vst">Tú lo abres. Algo físico y real llega a tus manos.</span></li>
+      </ul>
+      <a href="#precio" class="btn" style="align-self:flex-start">Quiero recibir el próximo →</a>
+    </div>
+  </div>
+</section>
+
+<!-- DESIRE -->
+<section id="desire">
+  <div class="container">
+    <div class="g2">
+      <div class="reveal">
+        <div class="ifrm" style="aspect-ratio:3/4;position:relative">
+          <img src="https://media.base44.com/images/public/69ca6b04a0862602ea72ca67/d4d92f8c0_generated_image.png" alt="Cámara analógica"/>
+          <div class="iov"></div>
+          <div class="cors"><span></span><span></span><span></span><span></span></div>
+          <div class="icap"><span class="tag" style="display:block;margin-bottom:4px">Club · Edición limitada</span><p>Lo físico no se comprime.</p></div>
+        </div>
+      </div>
+      <div>
+        <div class="eyebrow reveal"><div class="edash"></div><span class="tag">Por qué existe</span></div>
+        <h2 class="stitle reveal d1">En un mundo de píxeles, hay algo que solo el papel puede darte.</h2>
+        <p class="sbody reveal d2">La textura de una foto impresa. La tinta de una carta escrita con intención. El placer de abrir algo que nadie más tiene.</p>
+        <p class="sbody reveal d3">Eso es exactamente lo que te envío cada mes.</p>
+        <div class="stats reveal d4">
+          <div class="stat"><div class="statn">9€</div><span class="tag">al mes</span></div>
+          <div class="stat"><div class="statn">8+</div><span class="tag">objetos únicos</span></div>
+          <div class="stat"><div class="statn">12</div><span class="tag">ediciones/año</span></div>
+        </div>
+        <a href="#precio" class="btn reveal">Quiero recibir la historia de este mes →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTENIDO: el grid se inyecta completamente por JS -->
+<section id="contenido">
+  <div class="container">
+    <div class="ch">
+      <div>
+        <div class="eyebrow reveal"><div class="edash"></div><span class="tag">Qué hay dentro</span></div>
+        <h2 class="stitle reveal d1" style="font-size:clamp(2.2rem,5vw,4rem);line-height:1.04">Tu sobre<br>de este mes.</h2>
+      </div>
+      <p class="chnote reveal d2">Todo cambia cada mes.<br><em>Nunca recibirás lo mismo dos veces.</em></p>
+    </div>
+    <!-- JS inserta aquí los row-grids y row-panels -->
+    <div id="items-mount"></div>
+
+    <div class="tcard reveal">
+      <div class="tcard-top"></div>
+      <div class="tcard-bg">XII</div>
+      <div class="tcard-inner">
+        <div class="tbadge"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+        <div class="ttext">
+          <div class="tlblw"><span class="tlbl">Membresía anual</span><div class="tdiv"></div><span class="tlbl">Shutter Gold</span></div>
+          <h3 class="th2">Shutter Gold — La recompensa de los 12 sobres</h3>
+          <p class="tp">Si estás con nosotros durante los 12 meses, eres <em>Shutter Gold</em>. Una caja de edición absolutamente limitada solo para los que llegan al final.</p>
+        </div>
+        <div class="tcnt"><p class="tcntl">Solo para</p><p class="tcntn">12/12</p></div>
+      </div>
+    </div>
+    <div class="cc reveal"><a href="#precio" class="btn-outline">Quiero recibir la historia de este mes →</a></div>
+  </div>
+</section>
+
+<!-- SPREAD -->
+<section id="spread">
+  <div class="container">
+    <div class="g2" style="align-items:start;margin-bottom:2.5rem">
+      <div class="reveal">
+        <div class="ifrm" style="aspect-ratio:4/3;position:relative">
+          <img src="https://media.base44.com/images/public/69ca6b04a0862602ea72ca67/e071531c5_generated_image.png" alt="Contenido del sobre"/>
+          <div class="iov"></div>
+          <div class="cors"><span></span><span></span><span></span><span></span></div>
+        </div>
+      </div>
+      <div>
+        <div class="eyebrow reveal"><div class="edash"></div><span class="tag">Tu archivo personal</span></div>
+        <h2 class="stitle reveal d1">Con el tiempo, construyes algo que no tiene precio.</h2>
+        <p class="sbody reveal d2">Doce meses, doce sobres, doce historias. Una colección de momentos que ningún algoritmo puede replicar.</p>
+        <p class="sbody reveal d3">Cada fotografía tiene una historia detrás. Eso es lo que me obsesiona, y eso es lo que te envío.</p>
+      </div>
+    </div>
+    <div class="mtrk reveal">
+      <span class="tag" style="display:block;margin-bottom:0">Lo que he enviado este año · <em style="font-style:normal;color:var(--blue-lt)">Haz clic en un mes</em></span>
+      <div class="mgrid" id="mgrid"></div>
+      <p class="mfoot">Cada sobre, una historia diferente. Nunca se repite.</p>
+    </div>
+  </div>
+</section>
+
+<!-- MODAL -->
+<div id="modal" role="dialog" aria-modal="true" aria-label="Detalle del sobre">
+  <div class="mbox">
+    <div id="mimgwrap"></div>
+    <div class="mbody">
+      <p class="mtag" id="mtag"></p>
+      <h3 class="mtitle" id="mtitle"></h3>
+      <p class="mdesc" id="mdesc"></p>
+      <div class="mactions">
+        <a href="#precio" class="btn" id="mcta" style="font-size:.75rem;padding:.85rem 1.5rem">Quiero recibir la siguiente →</a>
+        <button class="mcls" id="mcls">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="tbg"><span>"</span></div>
+  <div class="container" style="position:relative;z-index:1">
+    <div class="eyebrow reveal" style="margin-bottom:2rem">
+      <div class="edash" style="background:var(--blue-lt)"></div>
+      <span class="tag" style="color:rgba(200,218,239,.5)">Lo que dicen</span>
+    </div>
+    <div class="tc-wrap reveal d1">
+      <div id="tc-slides"></div>
+      <div class="tc-nav" id="tc-nav"></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="container">
+    <div class="gfaq">
+      <div>
+        <div class="eyebrow reveal"><div class="edash"></div><span class="tag">Preguntas frecuentes</span></div>
+        <h2 class="stitle reveal d1">Todo lo que necesitas saber.</h2>
+        <p class="faqp reveal d2">Si tienes alguna duda que no esté aquí, escríbeme directamente.</p>
+        <a href="#precio" class="btn reveal d3">Suscribirme ahora →</a>
+      </div>
+      <div class="faqlist reveal d1" id="faqlist"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRECIO -->
+<section id="precio">
+  <div class="container">
+    <div class="pgrid">
+      <div>
+        <div class="eyebrow reveal"><div class="edash"></div><span class="tag">Únete hoy</span></div>
+        <h2 class="stitle reveal d1" style="font-size:clamp(2.2rem,5vw,3.8rem)">Cada mes,<br><span style="color:var(--fog)">una historia</span><br><span style="color:var(--fog)">llega a tu puerta.</span></h2>
+        <p class="sbody reveal d2" style="margin-bottom:1.5rem">Te envío algo que no puedes scrollear, silenciar ni ignorar. Un sobre físico con una historia real, una imagen que puedes tocar.</p>
+        <p class="sbody reveal d3" style="margin-bottom:1.5rem">Sin permanencia. Sin letra pequeña. Cancelas en un clic. Pero la mayoría no cancela.</p>
+        <ul class="inclist reveal d4" id="inclist"></ul>
+      </div>
+      <div class="reveal d1">
+        <div class="pcard">
+          <div class="pctop"></div>
+          <div class="purg">
+            <div class="pudot"></div>
+            <span class="putx">Envíos de Abril cierran el 15 · Si no te suscribes hoy, tendrás que esperar dos meses para el próximo sobre</span>
+          </div>
+          <div class="prow">
+            <div class="pnum">9€</div>
+            <span class="pper">/ mes</span>
+          </div>
+          <p class="pnote">+ gastos de envío según destino</p>
+          <div class="pship">
+            <span class="psi">España: +3,50€</span>
+            <span class="psi">Europa: +5€</span>
+            <span class="psi">Resto: +8€</span>
+          </div>
+          <button class="bsub" id="subbtn">Quiero recibir la historia de este mes →</button>
+          <p class="pdis">Sin permanencia · Cancela cuando quieras · Envío a todo el mundo</p>
+          <div class="pmeta">
+            <div><span class="tag pmk">Envío</span><p class="pmv">Todo el mundo</p></div>
+            <div><span class="tag pmk">Frecuencia</span><p class="pmv">Mensual</p></div>
+            <div><span class="tag pmk">Permanencia</span><p class="pmv">Ninguna</p></div>
+            <div><span class="tag pmk">Edición</span><p class="pmv">Limitada mensual</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INSTAGRAM -->
+<section id="instagram">
+  <div class="container">
+    <div class="ighead reveal">
+      <div class="eyebrow" style="justify-content:center">
+        <div class="edash" style="background:var(--blue-lt)"></div>
+        <span class="tag" style="color:rgba(200,218,239,.45)">Lo que pasa entre sobres</span>
+        <div class="edash" style="background:var(--blue-lt)"></div>
+      </div>
+      <h2 class="stitle" style="text-align:center;color:var(--white);margin-bottom:.5rem">Síguenos en Instagram.</h2>
+      <a href="https://www.instagram.com/theshuttermailclub/" target="_blank" rel="noopener" class="ighandle">
+        <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        @theshuttermailclub
+      </a>
+    </div>
+    <div class="iggrid reveal d1" id="iggrid"></div>
+    <div class="igcta reveal d2">
+      <a href="https://www.instagram.com/theshuttermailclub/" target="_blank" rel="noopener" class="igfollow">
+        <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        Seguir en Instagram
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER: todos los links aquí, nunca en el nav -->
+<footer>
+  <div class="container">
+    <div class="finner">
+      <div>
+        <p class="fbrand">The Shutter Mail Club</p>
+        <p class="fsub">OBJETO FÍSICO · HISTORIA REAL · EDICIÓN LIMITADA · MENSUAL</p>
+      </div>
+      <div class="fnav">
+        <a href="https://www.instagram.com/theshuttermailclub/" target="_blank" rel="noopener" class="flink">Instagram</a>
+        <a href="/cdn-cgi/l/email-protection#ddb5b2b1bc9daeb5a8a9a9b8afb0bcb4b1beb1a8bff3beb2b0" class="flink">Contacto</a>
+        <a href="#" class="flink">Privacidad</a>
+      </div>
+    </div>
+    <div class="fcopy"><p>© 2026 The Shutter Mail Club · Todos los derechos reservados</p></div>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+(function(){
+'use strict';
+
+/* ═══ DATA ═══════════════════════════════════════════════════════════ */
+var ICONS={
+  carta:'<svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>',
+  foto:'<svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zm-8.5-5.5l-2.51 3.01L7 14l-4 5h18l-5.5-7.5z"/></svg>',
+  sticker:'<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/><circle cx="8.5" cy="10.5" r="1.5"/><circle cx="15.5" cy="10.5" r="1.5"/><path d="M12 16c-2.33 0-4.31-1.46-5.11-3.5h10.22c-.8 2.04-2.78 3.5-5.11 3.5z"/></svg>',
+  camara:'<svg viewBox="0 0 24 24"><path d="M20 5h-3.17L15 3H9L7.17 5H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-8 13c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/><circle cx="12" cy="13" r="3"/></svg>',
+  sobre:'<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>',
+  marca:'<svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>',
+  print:'<svg viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>',
+  detalle:'<svg viewBox="0 0 24 24"><path d="M11 17h2v-6h-2v6zm1-15C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zM11 9h2V7h-2v2z"/></svg>'
+};
+
+var ITEMS=[
+  {n:'01',title:'Carta del mes',desc:'Te escribo sobre la historia detrás de la temática. Una reflexión personal, un relato o un recuerdo fotográfico.',detail:'120gsm Laid Paper',pill:'Escrita a mano',icon:ICONS.carta},
+  {n:'02',title:'Postal fotográfica A6',desc:'Una imagen cuidadosamente seleccionada, impresa en papel de alta gramaje. Para enmarcar, regalar o guardar.',detail:'300gsm Gmund Cotton',pill:'Fine art print',icon:ICONS.foto},
+  {n:'03',title:'Pegatinas exclusivas',desc:'Diseños únicos que cambian cada mes. Solo las tiene quien está dentro del club.',detail:'Vinyl mate troquelado',pill:'Edición limitada',icon:ICONS.sticker},
+  {n:'04',title:'Sticker de cámara',desc:'Cada mes una cámara diferente. Al completar los 12 del año, una colección única.',detail:'Serie coleccionable anual',pill:'Coleccionable',icon:ICONS.camara},
+  {n:'05',title:'Sobre sorpresa',desc:'Un pequeño sobre con algo que cultivar, explorar o descubrir relacionado con la temática.',detail:'Objeto sorpresa',pill:'Cada mes distinto',icon:ICONS.sobre},
+  {n:'06',title:'Marcapáginas artesanal',desc:'Para los que leen con una cámara cerca. Diseño exclusivo cada edición.',detail:'Papel reciclado premium',pill:'Artesanal',icon:ICONS.marca},
+  {n:'07',title:'Mini print de archivo',desc:'Una impresión de archivo que nunca verás en digital. Solo en el sobre.',detail:'Impresión fine art',pill:'Solo en el sobre',icon:ICONS.print},
+  {n:'08',title:'Detalle sorpresa',desc:'Nunca lo mismo dos veces. Una rareza, un objeto coleccionable que no sabrás hasta que rasgas el sobre.',detail:'Edición limitada',pill:'Irrepetible',icon:ICONS.detalle}
+];
+
+var MONTHS=[
+  {m:'Enero',s:'Ene',tema:'El primer carrete',sent:true,img:'https://media.base44.com/images/public/69ca6b04a0862602ea72ca67/60a371c85_generated_image.png',desc:'El sobre de enero arrancó el club con la historia de un primer carrete revelado. Carta sobre los nervios de disparar analógico por primera vez, postal en blanco y negro, sticker de una Olympus Trip 35, pegatinas y sorpresa.'},
+  {m:'Febrero',s:'Feb',tema:'Luz de invierno',sent:true,img:'https://media.base44.com/images/public/69ca6b04a0862602ea72ca67/d4d92f8c0_generated_image.png',desc:'Febrero estuvo dedicado a esa luz baja de invierno que lo transforma todo. Carta sobre cómo la luz cambia una imagen, postal de una ventana con niebla, sticker de una Leica M6 y varios extras.'},
+  {m:'Marzo',s:'Mar',tema:'Calles sin nombre',sent:true,img:'https://media.base44.com/images/public/69ca6b04a0862602ea72ca67/e071531c5_generated_image.png',desc:'El sobre de marzo fue un homenaje a la fotografía callejera. Carta sobre el arte de hacerse invisible con una cámara, postal de Lisboa al amanecer, sticker de una Contax T2, pegatinas y objeto sorpresa de edición limitada.'},
+  {m:'Abril',s:'Abr',tema:'Próximamente',sent:false},{m:'Mayo',s:'May',tema:'Próximamente',sent:false},
+  {m:'Junio',s:'Jun',tema:'Próximamente',sent:false},{m:'Julio',s:'Jul',tema:'Próximamente',sent:false},
+  {m:'Agosto',s:'Ago',tema:'Próximamente',sent:false},{m:'Septiembre',s:'Sep',tema:'Próximamente',sent:false},
+  {m:'Octubre',s:'Oct',tema:'Próximamente',sent:false},{m:'Noviembre',s:'Nov',tema:'Próximamente',sent:false},
+  {m:'Diciembre',s:'Dic',tema:'Próximamente',sent:false}
+];
+
+var TESTI=[
+  {i:'M',n:'Marta G.',r:'Fotógrafa · Barcelona',q:'"Abrir ese sobre el primer mes fue lo mejor de mi semana. La postal ahora mismo está colgada en mi estudio."'},
+  {i:'A',n:'Álvaro S.',r:'Diseñador · Madrid',q:'"Llevaba tiempo queriendo algo así. Un motivo para esperar el correo con ilusión. No lo he cancelado ni se me ha pasado por la cabeza."'},
+  {i:'L',n:'Lucía R.',r:'Ilustradora · Valencia',q:'"Los stickers de cámara son una pasada. Llevo tres meses y ya tengo una mini-colección en mi nevera."'},
+  {i:'P',n:'Pablo F.',r:'Fotógrafo · Bilbao',q:'"La carta de enero me hizo volver a disparar analógico después de años. Eso no tiene precio."'},
+  {i:'S',n:'Sara M.',r:'Diseñadora · Sevilla',q:'"Regalé una suscripción a mi pareja y ahora los dos esperamos el sobre como si fuera Navidad cada mes."'},
+  {i:'C',n:'Carmen V.',r:'Escritora · Galicia',q:'"El marcapáginas es una cosa pequeña que me alegra el día. Todo el sobre está pensado con cuidado."'}
+];
+
+var FAQS=[
+  {q:'¿Puedo cancelar cuando quiera?',a:'Sí, sin preguntas. Puedes cancelar antes del siguiente cobro. Sin penalizaciones, sin trampas.'},
+  {q:'¿Cuándo llega el sobre?',a:'Los sobres se envían los primeros días de cada mes. Entre 3 y 10 días hábiles según tu país. Recibirás confirmación por email cuando salga.'},
+  {q:'¿A qué países enviáis?',a:'A todo el mundo. España (+3,50€), Europa (+5€) y el resto (+8€). El precio base es siempre 9€/mes.'},
+  {q:'¿Los objetos cambian cada mes?',a:'Completamente. Cada edición tiene una temática diferente y todos los objetos están creados para esa historia. Nunca recibirás dos sobres iguales.'},
+  {q:'¿Qué pasa si ya he recibido 12 sobres?',a:'Te conviertes en Shutter Gold. Recibirás una caja de edición limitada que no se vende en ningún sitio, solo para los miembros que llegan al año completo.'}
+];
+
+var INCLUDES=['Carta personal escrita con intención','Postal fotográfica A6 de edición limitada','Sticker coleccionable de cámara del mes','Pegatinas exclusivas solo para miembros','Mini print de archivo inédito','Objeto sorpresa relacionado con la temática','Premio especial al completar los 12 sobres','Acceso a la comunidad del club'];
+
+var MARQUEE=['Edición limitada','Solo papel','Cada mes diferente','Hecho con cuidado','Sin permanencia','Historia real','Objeto único','Fotografía impresa'];
+
+/* ═══ MARQUEE ═══════════════════════════════════════════════════════ */
+var mt=document.getElementById('mtrack');
+[].concat(MARQUEE,MARQUEE,MARQUEE,MARQUEE).forEach(function(w){
+  var d=document.createElement('div');
+  d.style.cssText='display:inline-flex;align-items:center;gap:3rem;flex-shrink:0';
+  d.innerHTML='<span class="mw">'+w+'</span><span class="md">◆</span>';
+  mt.appendChild(d);
+});
+
+/* ═══ ITEMS — montaje limpio en #items-mount ════════════════════════ */
+var mount=document.getElementById('items-mount');
+var activeCard=null;
+
+// Fila 1: items 0-3, Fila 2: items 4-7
+[[0,4],[4,8]].forEach(function(range,ri){
+  var rg=document.createElement('div');
+  rg.className='row-grid';
+  var rp=document.createElement('div');
+  rp.className='row-panel';
+
+  ITEMS.slice(range[0],range[1]).forEach(function(item){
+    var card=document.createElement('div');
+    card.className='icard';
+    card.innerHTML=[
+      '<div class="icinner">',
+        '<div class="ictop">',
+          '<span class="icn">',item.n,'</span>',
+          '<span class="ictog"><svg viewBox="0 0 14 14">',
+            '<line x1="7" y1="1" x2="7" y2="13"/>',
+            '<line x1="1" y1="7" x2="13" y2="7"/>',
+          '</svg></span>',
+        '</div>',
+        '<div class="icico">',item.icon,'</div>',
+        '<h3 class="ictitle">',item.title,'</h3>',
+      '</div>'
+    ].join('');
+
+    card.addEventListener('click',function(){
+      var isMe=(activeCard===card);
+      // Deactivate everything
+      if(activeCard){activeCard.classList.remove('active');activeCard=null;}
+      document.querySelectorAll('.row-panel.show').forEach(function(p){p.classList.remove('show')});
+
+      if(!isMe){
+        card.classList.add('active');
+        activeCard=card;
+        rp.innerHTML=[
+          '<button class="dp-close">',
+            '<svg viewBox="0 0 14 14"><line x1="1" y1="1" x2="13" y2="13"/>',
+            '<line x1="13" y1="1" x2="1" y2="13"/></svg>',
+          '</button>',
+          '<div class="dp-top">',
+            '<div class="dp-ico">',item.icon,'</div>',
+            '<span class="dp-title">',item.title,'</span>',
+          '</div>',
+          '<p class="dp-desc">',item.desc,'</p>',
+          '<div class="dp-foot">',
+            '<span class="dp-detail">',item.detail,'</span>',
+            '<span class="dp-pill">',item.pill,'</span>',
+          '</div>'
+        ].join('');
+        rp.classList.add('show');
+        rp.querySelector('.dp-close').addEventListener('click',function(e){
+          e.stopPropagation();
+          card.classList.remove('active');
+          rp.classList.remove('show');
+          activeCard=null;
+        });
+        setTimeout(function(){rp.scrollIntoView({behavior:'smooth',block:'nearest'})},40);
+      }
+    });
+    rg.appendChild(card);
+  });
+
+  mount.appendChild(rg);
+  mount.appendChild(rp);
+});
+
+/* ═══ MONTHS ════════════════════════════════════════════════════════ */
+var mg=document.getElementById('mgrid');
+MONTHS.forEach(function(e){
+  var cell=document.createElement('div');
+  cell.className='month'+(e.sent?' sent':'');
+  if(e.sent){
+    cell.innerHTML='<p class="mlab">'+e.s+'</p><p class="mthm">'+e.tema+'</p><div class="mdot"></div>';
+    cell.addEventListener('click',function(){openModal(e)});
+  } else {
+    cell.innerHTML='<p class="mlab">'+e.s+'</p><div class="mph"></div>';
+  }
+  mg.appendChild(cell);
+});
+
+/* ═══ MODAL ══════════════════════════════════════════════════════════ */
+var modal=document.getElementById('modal');
+function openModal(d){
+  document.getElementById('mtag').textContent='Sobre de '+d.m;
+  document.getElementById('mtitle').textContent=d.tema;
+  document.getElementById('mdesc').textContent=d.desc;
+  var w=document.getElementById('mimgwrap');
+  w.innerHTML=d.img
+    ?'<img class="mimg" src="'+d.img+'" alt="'+d.tema+'"/>'
+    :'<div class="mimgph"><svg viewBox="0 0 24 24" style="width:44px;height:44px;fill:rgba(200,218,239,.25)"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zm-8.5-5.5l-2.51 3.01L7 14l-4 5h18l-5.5-7.5z"/></svg></div>';
+  document.querySelectorAll('.month.am').forEach(function(m){m.classList.remove('am')});
+  document.querySelectorAll('.month.sent').forEach(function(m){
+    if(m.querySelector('.mlab')&&m.querySelector('.mlab').textContent===d.s)m.classList.add('am');
+  });
+  modal.classList.add('show');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){
+  modal.classList.remove('show');
+  document.body.style.overflow='';
+  document.querySelectorAll('.month.am').forEach(function(m){m.classList.remove('am')});
+}
+document.getElementById('mcls').addEventListener('click',closeModal);
+document.getElementById('mcta').addEventListener('click',closeModal);
+modal.addEventListener('click',function(e){if(e.target===modal)closeModal()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
+
+/* ═══ TESTIMONIALS ══════════════════════════════════════════════════ */
+var slidesEl=document.getElementById('tc-slides');
+var navEl=document.getElementById('tc-nav');
+var cur=0;
+
+TESTI.forEach(function(t,i){
+  var s=document.createElement('div');
+  s.className='tslide'+(i===0?' on':'');
+  s.innerHTML=[
+    '<div class="stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>',
+    '<blockquote class="qt">',t.q,'</blockquote>',
+    '<div class="ta">',
+      '<div class="tav">',t.i,'</div>',
+      '<div><p class="tn">',t.n,'</p><span class="tr">',t.r,'</span></div>',
+    '</div>'
+  ].join('');
+  slidesEl.appendChild(s);
+});
+
+// ← botón
+var prev=document.createElement('button');
+prev.className='tnarr';prev.setAttribute('aria-label','Anterior');
+prev.innerHTML='<svg viewBox="0 0 14 14"><polyline points="9,2 4,7 9,12"/></svg>';
+prev.addEventListener('click',function(){go((cur-1+TESTI.length)%TESTI.length)});
+
+// dots
+var dotsW=document.createElement('div');dotsW.className='tdots';
+TESTI.forEach(function(_,i){
+  var d=document.createElement('button');
+  d.className='tdot'+(i===0?' on':'');
+  d.setAttribute('aria-label','Testimonio '+(i+1));
+  d.addEventListener('click',function(){go(i)});
+  dotsW.appendChild(d);
+});
+
+// → botón
+var nxt=document.createElement('button');
+nxt.className='tnarr';nxt.setAttribute('aria-label','Siguiente');
+nxt.innerHTML='<svg viewBox="0 0 14 14"><polyline points="5,2 10,7 5,12"/></svg>';
+nxt.addEventListener('click',function(){go((cur+1)%TESTI.length)});
+
+navEl.appendChild(prev);navEl.appendChild(dotsW);navEl.appendChild(nxt);
+
+function go(n){
+  slidesEl.querySelectorAll('.tslide').forEach(function(s,i){s.classList.toggle('on',i===n)});
+  dotsW.querySelectorAll('.tdot').forEach(function(d,i){d.classList.toggle('on',i===n)});
+  cur=n;
+}
+var ap=setInterval(function(){go((cur+1)%TESTI.length)},5000);
+var tsEl=document.getElementById('testimonials');
+tsEl.addEventListener('mouseenter',function(){clearInterval(ap)});
+tsEl.addEventListener('mouseleave',function(){ap=setInterval(function(){go((cur+1)%TESTI.length)},5000)});
+
+/* ═══ FAQ ══════════════════════════════════════════════════════════ */
+var fl=document.getElementById('faqlist');
+FAQS.forEach(function(f){
+  var it=document.createElement('div');it.className='faqitem';
+  it.innerHTML=[
+    '<button class="faqbtn">',
+      '<span class="faqq">',f.q,'</span>',
+      '<span class="faqic">+</span>',
+    '</button>',
+    '<div class="faqans"><p class="faqat">',f.a,'</p></div>'
+  ].join('');
+  it.querySelector('.faqbtn').addEventListener('click',function(){
+    var was=it.classList.contains('open');
+    document.querySelectorAll('.faqitem.open').forEach(function(x){x.classList.remove('open')});
+    if(!was)it.classList.add('open');
+  });
+  fl.appendChild(it);
+});
+
+/* ═══ INCLUDES ══════════════════════════════════════════════════════ */
+var il=document.getElementById('inclist');
+INCLUDES.forEach(function(t){
+  var li=document.createElement('li');li.className='incitem';
+  li.innerHTML='<div class="incd"></div><span class="inct">'+t+'</span>';
+  il.appendChild(li);
+});
+
+/* ═══ STICKY BAR ════════════════════════════════════════════════════ */
+var bar=document.getElementById('bar');
+window.addEventListener('scroll',function(){
+  bar.classList.toggle('show',window.scrollY>500);
+},{passive:true});
+
+/* ═══ REVEAL — IntersectionObserver sobre elementos ya en el DOM ═════
+   Los elementos creados por JS (items-mount, tc-slides) no necesitan
+   .reveal porque ya son visibles al montarse. Solo los estáticos. */
+var obs=new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target)}
+  });
+},{threshold:.1,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(function(el){obs.observe(el)});
+
+/* ═══ SUBSCRIBE ══════════════════════════════════════════════════════ */
+document.getElementById('subbtn').addEventListener('click',function(){
+  // TODO: window.location.href = 'https://buy.stripe.com/TU_LINK';
+  alert('Conecta tu Stripe Payment Link aquí.');
+});
+
+/* ═══ INSTAGRAM placeholders ════════════════════════════════════════ */
+var igLabels=['Sobre de Enero','Luz de invierno','El primer carrete','Calles sin nombre','Detrás del obturador','Postal en camino','Revelado analógico','Club de marzo'];
+var igColors=['#1A3660','#1E3D6B','#163055','#1C3A65','#18325A','#1A3D6A','#152E52','#1B3860'];
+var igEl=document.getElementById('iggrid');
+var igPath='M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z';
+igLabels.forEach(function(cap,i){
+  var a=document.createElement('a');
+  a.href='https://www.instagram.com/theshuttermailclub/';
+  a.target='_blank';a.rel='noopener';a.className='igitem';
+  a.innerHTML=[
+    '<div class="igph" style="background:',igColors[i%igColors.length],'">',
+      '<svg viewBox="0 0 24 24" style="width:26px;height:26px;fill:rgba(200,218,239,.2)">',
+        '<path d="',igPath,'"/>',
+      '</svg>',
+      '<span>',cap,'</span>',
+    '</div>',
+    '<div class="igov"><span>Ver en Instagram</span></div>'
+  ].join('');
+  igEl.appendChild(a);
+});
+
+})();
+</script>
+</body>
+</html>
